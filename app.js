@@ -10,7 +10,9 @@
                (aparece no cartão: Completo / Em progresso /
                Não iniciado)
      descricao frase curta (tela do item e pesquisa; o cartão
-               é clean: só foto/ícone + nome + status)
+               é clean, em quadrantes: foto/ícone no canto
+               superior esquerdo, nome ao lado e status no
+               pé esquerdo — descrição só no detalhe)
      detalhe   texto maior da tela do item
      recursos  lista de tópicos da tela do item
      tags      palavras-chave da tela do item
@@ -18,9 +20,16 @@
      avisos    texto de responsabilidade da tela do item
                ('' se não tiver)
      fotos     lista de endereços de imagens/screenshots reais
-               para a galeria do detalhe ([] se não tiver —
-               aí aparece a arte do ícone ampliada, sem
-               screenshot inventado)
+               para a galeria do detalhe ([] se não tiver)
+     qtdFotos  quantos quadradinhos a galeria do detalhe tem:
+               de 4 a 16, escolhido por item (ex.: app grande
+               12, jogo 16, app simples 4). A grade é sempre
+               2 por linha, preenchendo para baixo. As fotos
+               reais ocupam os primeiros quadradinhos; os que
+               sobrarem mostram a arte do ícone como espaço
+               reservado — nunca um screenshot inventado.
+               Sem o campo, vale 4 (ou a quantidade de fotos
+               reais, até 16).
      link      endereço do aplicativo ('' se ainda não existe)
      icone     desenho SVG embutido ou um emoji entre aspas
      destaque  true para aparecer em "Em alta" na página inicial
@@ -56,6 +65,7 @@ const ITENS = [
     tags: ['finanças', 'aplicativo', 'gestão pessoal', 'investimentos'],
     avisos: 'Ferramenta de organização pessoal. Não é recomendação de investimento e não substitui profissional habilitado, inclusive para declaração de imposto de renda.',
     fotos: [],
+    qtdFotos: 12,
     link: 'https://app-investimento.cantonbiel.workers.dev/',
     icone: ICONE_ALBUM,
     destaque: true,
@@ -79,6 +89,7 @@ const ITENS = [
     tags: ['anime', 'quiz', 'desafio diário'],
     avisos: 'Em desenvolvimento: nome, modos e data de lançamento podem mudar.',
     fotos: [],
+    qtdFotos: 16,
     link: '',
     icone: '🎌',
     destaque: true,
@@ -92,7 +103,7 @@ const ITENS = [
 const $ = (s) => document.querySelector(s);
 const view = $('#view');
 const drawer = $('#drawer'), scrim = $('#scrim'), menuBtn = $('#menu-btn');
-const searchInput = $('#search-input'), searchCategoria = $('#search-categoria');
+const searchInput = $('#search-input'), searchLive = $('#search-live');
 
 const rotuloCategoria = { jogos: 'Jogo', apps: 'App' };
 const tituloCategoria = { jogos: 'Jogos', apps: 'Apps' };
@@ -149,14 +160,18 @@ function tagsHtml(item) {
   const hot = item.destaque ? '<span class="tag hot">🔥 Em alta</span>' : '';
   return `<div class="tags"><span class="tag">${rotuloCategoria[item.categoria] || item.categoria}</span>${statusTagHtml(item)}${hot}</div>`;
 }
-/* Cartão clean (v1.0.5): só foto/ícone + nome + status.
-   A descrição mora na tela do item. */
+/* Cartão em quadrantes (v1.0.7, plano cartesiano):
+   foto/ícone no quadrante superior esquerdo (x negativo, y positivo),
+   nome ao lado dela (quadrante superior direito) e status no pé
+   esquerdo (terceiro quadrante). A descrição mora na tela do item,
+   ao clicar. */
 function cartaoHtml(item) {
   return `
     <a class="card" href="#/item/${item.id}">
-      <div class="icon">${iconeHtml(item)}</div>
-      <h2>${item.nome}</h2>
-      <div class="tags"><span class="tag">${rotuloCategoria[item.categoria] || item.categoria}</span>${statusTagHtml(item)}</div>
+      <div class="card-q2 icon">${iconeHtml(item)}</div>
+      <div class="card-q1"><h2>${item.nome}</h2></div>
+      <div class="card-q3"><div class="tags"><span class="tag">${rotuloCategoria[item.categoria] || item.categoria}</span>${statusTagHtml(item)}</div></div>
+      <div class="card-q4" aria-hidden="true"><span class="card-arrow">→</span></div>
     </a>`;
 }
 function gradeHtml(itens) {
@@ -176,10 +191,13 @@ const MODOS_HOME = [
 let modoHome = 'em-alta';
 
 function renderInicio() {
-  const seletor = `<div class="sort" role="group" aria-label="Ordenar página inicial">` +
+  /* Dropdown óbvio (v1.0.6): clicar em "🔥 Em alta ▾" abre as opções
+     Em alta / Mais visitados / Mais recentes. */
+  const seletor = `<div class="sort"><label for="sort-select">Ordenar por</label>` +
+    `<div class="sort-wrap"><select id="sort-select" aria-label="Ordenar página inicial">` +
     MODOS_HOME.map((m) =>
-      `<button type="button" class="sort-btn${m.id === modoHome ? ' active' : ''}" data-ordem="${m.id}" aria-pressed="${m.id === modoHome}">${m.rotulo}</button>`).join('') +
-    `</div>`;
+      `<option value="${m.id}"${m.id === modoHome ? ' selected' : ''}>${m.rotulo}</option>`).join('') +
+    `</select></div></div>`;
   let itens;
   if (modoHome === 'em-alta') {
     const emAlta = ITENS.filter((i) => i.destaque);
@@ -196,24 +214,45 @@ function renderCategoria(categoria) {
     ordenados(ITENS.filter((i) => i.categoria === categoria)),
     'Nada por aqui ainda. Em breve.');
 }
-function renderBusca() {
-  const termo = normalizar(searchInput.value.trim());
-  const categoria = searchCategoria.value;
-  const resultados = ordenados(ITENS.filter((i) =>
-    (categoria === 'tudo' || i.categoria === categoria) &&
-    (!termo || normalizar(i.nome).includes(termo) ||
-      normalizar(i.descricao).includes(termo) ||
-      (i.tags || []).some((t) => normalizar(t).includes(termo)))));
-  view.innerHTML = listaHtml('Resultados', resultados, 'Nenhum resultado para essa pesquisa.');
+function buscarItens(termoBruto) {
+  const termo = normalizar((termoBruto || '').trim());
+  if (!termo) return [];
+  return ordenados(ITENS.filter((i) =>
+    normalizar(i.nome).includes(termo) ||
+    normalizar(i.descricao).includes(termo) ||
+    (i.tags || []).some((t) => normalizar(t).includes(termo))));
 }
+function renderBusca() {
+  view.innerHTML = listaHtml('Resultados', buscarItens(searchInput.value),
+    'Nenhum resultado para essa pesquisa.');
+}
+/* Resultados ao vivo dentro do menu, enquanto digita (v1.0.6):
+   sem botão Buscar e sem seletor Tudo/Jogos/Apps. */
+function renderBuscaAoVivo() {
+  const termo = searchInput.value.trim();
+  if (!termo) { searchLive.innerHTML = ''; return; }
+  const resultados = buscarItens(termo).slice(0, 8);
+  searchLive.innerHTML = resultados.length
+    ? resultados.map((i) =>
+        `<a href="#/item/${i.id}"><span>${i.nome}</span><small>${rotuloCategoria[i.categoria] || i.categoria}</small></a>`).join('')
+    : '<p class="none">Nenhum resultado.</p>';
+}
+/* Galeria configurável (v1.0.7): qtdFotos (4 a 16) quadradinhos,
+   sempre 2 por linha, preenchendo para baixo. Fotos reais ocupam os
+   primeiros; os restantes mostram a arte do ícone como espaço
+   reservado, sem screenshot inventado. */
 function galeriaHtml(item) {
-  const fotos = (item.fotos || []).filter(Boolean);
-  if (fotos.length) {
-    return `<div class="gallery">` + fotos.map((src, i) =>
-      `<img src="${src}" alt="${item.nome} — imagem ${i + 1}" loading="lazy">`).join('') + `</div>`;
+  const fotos = (item.fotos || []).filter(Boolean).slice(0, 16);
+  const pedida = Number(item.qtdFotos);
+  let total = Number.isFinite(pedida) && pedida > 0 ? pedida : Math.max(4, fotos.length);
+  total = Math.min(16, Math.max(4, Math.round(total), fotos.length));
+  const celulas = [];
+  for (let i = 0; i < total; i++) {
+    celulas.push(fotos[i]
+      ? `<div class="gallery-cell"><img src="${fotos[i]}" alt="${item.nome} — imagem ${i + 1}" loading="lazy"></div>`
+      : `<div class="gallery-cell gallery-placeholder" aria-hidden="true"><div class="gallery-icon">${iconeHtml(item)}</div></div>`);
   }
-  /* Sem foto real: arte do ícone ampliada, sem screenshot inventado. */
-  return `<div class="gallery"><div class="gallery-art"><div class="gallery-icon">${iconeHtml(item)}</div><span>${item.nome}</span></div></div>`;
+  return `<div class="gallery">${celulas.join('')}</div>`;
 }
 function renderDetalhe(id) {
   const item = ITENS.find((i) => i.id === id);
@@ -233,8 +272,9 @@ function renderDetalhe(id) {
   const relacionadosHtml = relacionados.length
     ? `<h2 class="section-title related-title">Relacionados</h2>${gradeHtml(relacionados)}`
     : '';
+  const origem = origemDetalhe || { hash: '#/' + item.categoria, rotulo: tituloCategoria[item.categoria] };
   view.innerHTML = `
-    <a class="back-btn" href="#/${item.categoria}">← ${tituloCategoria[item.categoria]}</a>
+    <a class="back-btn" href="${origem.hash}">← ${origem.rotulo}</a>
     <article class="detail-card">
       <div class="icon">${iconeHtml(item)}</div>
       <h1>${item.nome}</h1>
@@ -267,8 +307,15 @@ function rotaAtual() {
   if (ITENS.some((i) => i.id === h)) return { tela: 'item', id: h };
   return { tela: 'inicio' };
 }
+/* Origem do detalhe (v1.0.6): voltar respeita de onde a pessoa veio
+   (home com o modo de ordenação preservado, categoria ou busca),
+   em vez de sempre cair na categoria do item. */
+let origemDetalhe = null;
 function render() {
   const rota = rotaAtual();
+  if (rota.tela === 'inicio') origemDetalhe = { hash: '#/', rotulo: 'Início' };
+  else if (rota.tela === 'categoria') origemDetalhe = { hash: '#/' + rota.categoria, rotulo: tituloCategoria[rota.categoria] };
+  else if (rota.tela === 'busca') origemDetalhe = { hash: '#/busca', rotulo: 'Resultados' };
   if (rota.tela === 'categoria') renderCategoria(rota.categoria);
   else if (rota.tela === 'busca') renderBusca();
   else if (rota.tela === 'item') renderDetalhe(rota.id);
@@ -295,17 +342,20 @@ document.querySelectorAll('.drawer-item').forEach((el) =>
   el.addEventListener('click', () => { abrirMenu(false); }));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') abrirMenu(false); });
 
-/* Seletor de ordenação da home (delegação: os botões são
-   recriados a cada render da página inicial). */
-view.addEventListener('click', (e) => {
-  const modo = e.target && e.target.dataset && e.target.dataset.ordem;
-  if (!modo || modo === modoHome) return;
-  modoHome = modo;
+/* Seletor de ordenação da home (delegação: o dropdown é recriado
+   a cada render da página inicial). */
+view.addEventListener('change', (e) => {
+  if (!e.target || e.target.id !== 'sort-select') return;
+  if (!MODOS_HOME.some((m) => m.id === e.target.value)) return;
+  modoHome = e.target.value;
   renderInicio();
 });
 
-/* Pesquisa mora no menu: buscar fecha o menu e leva para a
-   tela de resultados, com o filtro Jogos/Apps escolhido. */
+/* Pesquisa mora no menu e é automática (v1.0.6): digitar já mostra
+   resultados ao vivo no menu; Enter fecha o menu e abre a tela de
+   resultados. Sem botão e sem seletor de categoria. */
+searchInput.addEventListener('input', renderBuscaAoVivo);
+searchLive.addEventListener('click', () => { abrirMenu(false); });
 $('#search-form').addEventListener('submit', (e) => {
   e.preventDefault();
   abrirMenu(false);

@@ -22,18 +22,12 @@
 <div id="scrim" class="scrim" hidden></div>
 <nav id="drawer" class="drawer" aria-label="Menu" hidden>
   <!-- A pesquisa mora no menu, acima de Início (v1.0.5): a tela
-       inicial fica limpa, só com a vitrine. Buscar leva para a
-       tela de resultados (#/busca), com filtro Jogos/Apps. -->
+       inicial fica limpa, só com a vitrine. Sem botão e sem seletor
+       de categoria (v1.0.6): digitar já mostra resultados ao vivo
+       aqui no menu, e Enter abre a tela de resultados (#/busca). -->
   <form id="search-form" class="search" role="search">
-    <input id="search-input" type="search" placeholder="Pesquisar" aria-label="Pesquisar por nome" autocomplete="off">
-    <div class="search-row">
-      <select id="search-categoria" aria-label="Categoria da pesquisa">
-        <option value="tudo">Tudo</option>
-        <option value="jogos">Jogos</option>
-        <option value="apps">Apps</option>
-      </select>
-      <button type="submit" class="search-btn">Buscar</button>
-    </div>
+    <input id="search-input" type="search" placeholder="🔍 Pesquisar" aria-label="Pesquisar por nome" autocomplete="off" enterkeyhint="search">
+    <div id="search-live" class="search-live" aria-live="polite"></div>
   </form>
   <a class="drawer-item" href="#/" data-route="inicio">Início</a>
   <a class="drawer-item" href="#/jogos" data-route="jogos">Jogos</a>
@@ -43,7 +37,7 @@
 <main>
   <section id="view" aria-live="polite"></section>
 
-  <footer class="footer">Feito por Grizzo · <span id="year"></span> · v1.0.5</footer>
+  <footer class="footer">Feito por Grizzo · <span id="year"></span> · v1.0.7</footer>
 </main>
 
 <script src="app.js"></script>

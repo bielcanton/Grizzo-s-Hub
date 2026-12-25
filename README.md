@@ -1,10 +1,15 @@
-# Grizzo's Hub — v1.0.5
+# Grizzo's Hub — v1.0.7
 
-Catálogo profissional de jogos e aplicativos: página inicial com seletor
-**Em alta / Mais visitados / Mais recentes**, telas próprias de **Jogos**
-e **Apps**, pesquisa dentro do menu (acima de Início) com filtro de
-categoria e tela de detalhe de cada item com galeria, tags, avisos e
-relacionados. Fundo preto puro (full black), sem texto pessoal, sem
+Catálogo profissional de jogos e aplicativos: página inicial com
+dropdown **Ordenar por: Em alta / Mais visitados / Mais recentes**,
+telas próprias de **Jogos** e **Apps**, pesquisa automática dentro do
+menu (acima de Início, sem botão: digitar já mostra resultados e Enter
+abre a tela de resultados) e tela de detalhe de cada item com galeria,
+tags, avisos e relacionados. Os cartões são retangulares em
+quadrantes (foto no canto superior esquerdo, nome ao lado, status no
+pé esquerdo) e a galeria do detalhe tem quantidade configurável por
+item (4 a 16 quadradinhos, 2 por linha). O voltar do detalhe respeita
+a origem (home, categoria ou busca). Fundo preto puro (full black), sem texto pessoal, sem
 backend, sem cadastro, sem coleta de dados e sem anúncios. Instalável
 na tela inicial (PWA).
 
@@ -33,8 +38,9 @@ bloco, cole na lista e troque os campos:
 - `id` — identificador curto, sem espaço (ex.: `'meu-jogo'`); vira o
   endereço `#/item/meu-jogo`.
 - `nome`, `descricao` (frase curta da tela do item), `detalhe` e
-  `recursos` (tela do item). O **cartão é clean**: só foto/ícone, nome
-  e status — a descrição não aparece no cartão.
+  `recursos` (tela do item). O **cartão é clean, em quadrantes**:
+  foto/ícone no canto superior esquerdo, nome ao lado e status no pé
+  esquerdo — a descrição não aparece no cartão, só ao clicar.
 - `categoria` — `'jogos'` ou `'apps'`.
 - `status` — `'completo'`, `'em progresso'` ou `'não iniciado'`
   (aparece no cartão como Completo / Em progresso / Não iniciado).
@@ -44,8 +50,14 @@ bloco, cole na lista e troque os campos:
   tiver). Ex.: ferramenta financeira avisa que não é recomendação de
   investimento nem substitui profissional habilitado.
 - `fotos` — lista de endereços de imagens/screenshots **reais** para a
-  galeria do detalhe. Vazio (`[]`) mostra a arte do ícone ampliada com
-  o nome — nunca um screenshot inventado.
+  galeria do detalhe (vazio `[]` se ainda não tiver).
+- `qtdFotos` — quantos quadradinhos a galeria do detalhe tem, **de 4 a
+  16**, escolhido por item conforme o tamanho dele (ex.: app grande
+  `12`, jogo `16`, app simples `4`). A grade é sempre **2 por linha**,
+  preenchendo para baixo. As fotos reais ocupam os primeiros
+  quadradinhos; os que sobrarem mostram a arte do ícone como espaço
+  reservado — nunca um screenshot inventado. Sem o campo, vale 4 (ou a
+  quantidade de fotos reais, até 16).
 - `link` — endereço do jogo/app (vazio se ainda não existe).
 - `icone` — um emoji ou um desenho SVG embutido.
 - `destaque` — `true` para o item aparecer em **Em alta** na página
@@ -89,10 +101,10 @@ item apontar para onde ele estiver.
 
 ## Conteúdo atual
 
-- **Rumo a Liberdade Financeira** (Apps, Completo, em alta) →
-  https://app-investimento.cantonbiel.workers.dev/
-- **Jogo diário de anime** (Jogos, Não iniciado, em alta, nome
-  provisório) — sem link até o jogo existir.
+- **Rumo a Liberdade Financeira** (Apps, Completo, em alta, galeria de
+  12 quadradinhos) → https://app-investimento.cantonbiel.workers.dev/
+- **Jogo diário de anime** (Jogos, Não iniciado, em alta, galeria de 16
+  quadradinhos, nome provisório) — sem link até o jogo existir.
 
 ## Histórico
 
@@ -107,6 +119,12 @@ item apontar para onde ele estiver.
   só Jogos e Apps, sem chips, home "Em alta", pesquisa com filtro,
   telas de categoria com endereço próprio. Rodapé mínimo:
   "Feito por Grizzo · ano · v1.0.4".
+- **v1.0.6** — ajustes da review ao vivo: ordenação da home vira
+  dropdown óbvio ("Ordenar por" + seta, clicar abre as opções);
+  voltar do detalhe respeita a origem (home preservando o modo de
+  ordenação, categoria ou busca); pesquisa sem botão Buscar e sem
+  seletor Tudo/Jogos/Apps — digitar mostra resultados ao vivo no menu
+  e Enter abre a tela de resultados.
 - **v1.0.5** — pesquisa sai da tela inicial e mora no menu, acima de
   Início (buscar leva à tela de resultados com filtro Jogos/Apps);
   home com seletor Em alta / Mais visitados / Mais recentes (campos
@@ -115,3 +133,9 @@ item apontar para onde ele estiver.
   progresso / Não iniciado, grade 2/3/4 colunas); detalhe com galeria
   (fotos reais ou arte do ícone), tags, avisos de responsabilidade e
   relacionados embaixo.
+- **v1.0.7** — cartões retangulares em quadrantes (foto/ícone no canto
+  superior esquerdo, nome ao lado, status no pé esquerdo; descrição só
+  no detalhe) e galeria do detalhe configurável por item: campo
+  `qtdFotos` de 4 a 16 quadradinhos, sempre 2 por linha preenchendo
+  para baixo, fotos reais nos primeiros e arte do ícone nos restantes
+  (álbum 12, jogo de anime 16).
