@@ -13,25 +13,33 @@ a{color:var(--text)}
 .drawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,84vw);z-index:40;background:#050505;border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:6px;box-shadow:20px 0 60px rgba(0,0,0,.8)}
 .drawer-item{padding:14px 12px;border-radius:12px;text-decoration:none;font-size:17px;color:var(--text)}
 .drawer-item:hover,.drawer-item.active{background:var(--panel2)}
-main{max-width:1080px;margin:0 auto;padding:18px 18px 40px}
-.search{display:flex;gap:10px;margin:6px 0 26px}
-.search input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px 16px;font-size:16px;font-family:inherit}
-.search select{background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px 10px;font-size:15px;font-family:inherit}
+/* Pesquisa dentro do menu, acima de Início (v1.0.5). */
+.search{display:flex;flex-direction:column;gap:10px;margin:0 0 14px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px 16px;font-size:16px;font-family:inherit}
+.search-row{display:flex;gap:10px}
+.search select{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px 10px;font-size:15px;font-family:inherit}
+.search-btn{background:#f5f5f5;color:#000;border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
 .search input:focus,.search select:focus{outline:2px solid #525252;outline-offset:1px}
+main{max-width:1080px;margin:0 auto;padding:18px 18px 40px}
+/* Seletor de ordenação da página inicial. */
+.sort{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 18px}
+.sort-btn{background:var(--panel);border:1px solid var(--line);border-radius:999px;color:var(--muted);padding:9px 16px;font-size:15px;font-family:inherit;cursor:pointer}
+.sort-btn.active{background:#f5f5f5;border-color:#f5f5f5;color:#000;font-weight:700}
 .section-title{font-size:24px;margin:0 0 16px}
-.grid{display:grid;grid-template-columns:1fr;gap:16px}
-@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
-@media(min-width:980px){.grid{grid-template-columns:1fr 1fr 1fr}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;text-align:left;color:var(--text);width:100%;text-decoration:none;display:block}
+/* Grade de cartões compactos: 2 no mobile, 3-4 no desktop. */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr 1fr;gap:16px}}
+@media(min-width:980px){.grid{grid-template-columns:1fr 1fr 1fr 1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:left;color:var(--text);width:100%;text-decoration:none;display:block}
 .card:hover{border-color:#404040;background:var(--panel2)}
-.card .icon{width:64px;height:64px;border-radius:16px;overflow:hidden;margin-bottom:14px;background:#000;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:32px}
+.card .icon{width:100%;aspect-ratio:16/10;border-radius:12px;overflow:hidden;margin-bottom:12px;background:#000;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:44px}
 .card .icon svg{width:100%;height:100%;display:block}
-.card h2{margin:0 0 6px;font-size:20px}
-.card p{margin:0;color:var(--muted);line-height:1.5;font-size:15px}
-.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.card h2{margin:0 0 8px;font-size:16px;line-height:1.3}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
 .tag{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 .tag.live{color:#86efac;border-color:#14532d}
 .tag.soon{color:#fcd34d;border-color:#713f12}
+.tag.idle{color:#a3a3a3;border-color:#404040}
 .tag.hot{color:#fca5a5;border-color:#7f1d1d}
 .empty{color:var(--muted);text-align:center;padding:40px 0}
 .footer{color:#737373;text-align:center;font-size:13px;padding:36px 0 6px}
@@ -41,8 +49,19 @@ main{max-width:1080px;margin:0 auto;padding:18px 18px 40px}
 .detail-card .icon svg{width:100%;height:100%;display:block}
 .detail-card h1{margin:0 0 8px;font-size:clamp(26px,6vw,36px)}
 .detail-card .long{color:var(--muted);line-height:1.65;font-size:16px}
+/* Galeria do detalhe: fotos reais ou arte do ícone ampliada. */
+.gallery{display:grid;grid-template-columns:1fr;gap:12px;margin:18px 0}
+@media(min-width:640px){.gallery{grid-template-columns:1fr 1fr}}
+.gallery img{width:100%;border-radius:14px;border:1px solid var(--line);display:block}
+.gallery-art{grid-column:1/-1;border:1px solid var(--line);border-radius:14px;padding:34px 20px;text-align:center;background:radial-gradient(420px 220px at 50% 0,#1c1c1c 0,#000 70%)}
+.gallery-icon{width:120px;height:120px;margin:0 auto 16px;border-radius:28px;overflow:hidden;background:#000;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:60px}
+.gallery-icon svg{width:100%;height:100%;display:block}
+.gallery-art span{font-size:18px;font-weight:700}
 .features{margin:18px 0;padding:0;list-style:none;display:grid;gap:10px}
 .features li{background:#000;border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:#e5e5e5}
-.cta{display:inline-block;margin-top:10px;background:#f5f5f5;color:#000;font-weight:700;font-size:17px;padding:15px 26px;border-radius:14px;text-decoration:none}
+.detail-tags{margin:18px 0 0}
+.notice{margin:18px 0 0;background:#111;border:1px solid #713f12;border-radius:12px;padding:12px 14px;color:#fde68a;font-size:14px;line-height:1.55}
+.cta{display:inline-block;margin-top:18px;background:#f5f5f5;color:#000;font-weight:700;font-size:17px;padding:15px 26px;border-radius:14px;text-decoration:none}
 .cta.disabled{background:#262626;color:var(--muted);pointer-events:none}
 .hint{color:var(--muted);font-size:14px;margin-top:12px;line-height:1.5}
+.related-title{margin-top:34px}

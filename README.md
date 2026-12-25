@@ -1,21 +1,24 @@
-# Grizzo's Hub — v1.0.4
+# Grizzo's Hub — v1.0.5
 
-Catálogo profissional de jogos e aplicativos: página inicial com os itens
-**Em alta**, telas próprias de **Jogos** e **Apps**, pesquisa por nome com
-filtro de categoria e tela de detalhe de cada item. Fundo preto puro
-(full black), sem texto pessoal, sem backend, sem cadastro, sem coleta de
-dados e sem anúncios. Instalável na tela inicial (PWA).
+Catálogo profissional de jogos e aplicativos: página inicial com seletor
+**Em alta / Mais visitados / Mais recentes**, telas próprias de **Jogos**
+e **Apps**, pesquisa dentro do menu (acima de Início) com filtro de
+categoria e tela de detalhe de cada item com galeria, tags, avisos e
+relacionados. Fundo preto puro (full black), sem texto pessoal, sem
+backend, sem cadastro, sem coleta de dados e sem anúncios. Instalável
+na tela inicial (PWA).
 
-Cada tela tem endereço próprio (hash): `#/` início, `#/jogos`, `#/apps` e
-`#/item/<id>` para cada item — dá para compartilhar o link direto e o
-botão voltar do navegador funciona.
+Cada tela tem endereço próprio (hash): `#/` início, `#/jogos`, `#/apps`,
+`#/busca` resultados da pesquisa e `#/item/<id>` para cada item — dá
+para compartilhar o link direto e o botão voltar do navegador funciona.
 
 ## Arquivos
 
-- `index.html` — estrutura da página (topo, menu, pesquisa).
-- `styles.css` — visual full black, cartões e menu lateral.
+- `index.html` — estrutura da página (topo e menu com a pesquisa).
+- `styles.css` — visual full black, cartões compactos e menu lateral.
 - `app.js` — **o catálogo fica no topo deste arquivo** (lista `ITENS`),
-  comentado em português; o resto é o funcionamento (rotas, busca, menu).
+  comentado em português; o resto é o funcionamento (rotas, busca,
+  ordenação, menu).
 - `manifest.webmanifest` + `icon.svg` / `icon-192.png` / `icon-512.png` —
   identidade do aplicativo instalável. A hub **não tem service worker**
   (removido na v1.0.2): sem ele, alguns navegadores podem não oferecer o
@@ -29,21 +32,42 @@ bloco, cole na lista e troque os campos:
 
 - `id` — identificador curto, sem espaço (ex.: `'meu-jogo'`); vira o
   endereço `#/item/meu-jogo`.
-- `nome`, `descricao` (frase do cartão), `detalhe` e `recursos`
-  (tela do item).
+- `nome`, `descricao` (frase curta da tela do item), `detalhe` e
+  `recursos` (tela do item). O **cartão é clean**: só foto/ícone, nome
+  e status — a descrição não aparece no cartão.
 - `categoria` — `'jogos'` ou `'apps'`.
-- `status` — `'no ar'` ou `'em breve'`.
+- `status` — `'completo'`, `'em progresso'` ou `'não iniciado'`
+  (aparece no cartão como Completo / Em progresso / Não iniciado).
+- `tags` — palavras-chave da tela do item (ex.: `['finanças',
+  'aplicativo', 'gestão pessoal']`); também entram na pesquisa.
+- `avisos` — texto de responsabilidade da tela do item (`''` se não
+  tiver). Ex.: ferramenta financeira avisa que não é recomendação de
+  investimento nem substitui profissional habilitado.
+- `fotos` — lista de endereços de imagens/screenshots **reais** para a
+  galeria do detalhe. Vazio (`[]`) mostra a arte do ícone ampliada com
+  o nome — nunca um screenshot inventado.
 - `link` — endereço do jogo/app (vazio se ainda não existe).
 - `icone` — um emoji ou um desenho SVG embutido.
 - `destaque` — `true` para o item aparecer em **Em alta** na página
-  inicial. É um campo manual do catálogo: a hub não conta visitas e não
-  mostra número nenhum de visitas.
+  inicial.
 - `ordem` — número menor aparece primeiro (Em alta e listas).
 
+### Ordenação da página inicial (sem backend)
+
+O seletor da home ordena só com campos do catálogo:
+
+- **Em alta** — itens com `destaque: true`, depois `ordem`.
+- **Mais visitados** — campo `visitas`, número **manual** que você
+  atualiza no catálogo quando quiser. Ele **nunca é exibido** na tela,
+  só ordena. Deixe `null` se não souber: aí vale a `ordem`.
+- **Mais recentes** — campo `data`, data de lançamento/atualização no
+  formato `'AAAA-MM-DD'`. Sem data (`null`), o item vai para o fim.
+
 Salve, suba o arquivo no GitHub e a publicação atualiza sozinha. A busca
-é instantânea no navegador e a grade é responsiva, então o catálogo
-aguenta centenas de itens sem mudar o código — quem quiser contribuir
-só precisa editar essa lista.
+é instantânea no navegador e a grade é responsiva (2 colunas no
+celular, 3–4 no desktop), então o catálogo aguenta centenas de itens
+sem mudar o código — quem quiser contribuir só precisa editar essa
+lista.
 
 ## Publicação e limites
 
@@ -65,10 +89,10 @@ item apontar para onde ele estiver.
 
 ## Conteúdo atual
 
-- **Rumo a Liberdade Financeira** (Apps, no ar, em alta) →
+- **Rumo a Liberdade Financeira** (Apps, Completo, em alta) →
   https://app-investimento.cantonbiel.workers.dev/
-- **Jogo diário de anime** (Jogos, em breve, em alta, nome provisório) —
-  sem link até o jogo existir.
+- **Jogo diário de anime** (Jogos, Não iniciado, em alta, nome
+  provisório) — sem link até o jogo existir.
 
 ## Histórico
 
@@ -83,3 +107,11 @@ item apontar para onde ele estiver.
   só Jogos e Apps, sem chips, home "Em alta", pesquisa com filtro,
   telas de categoria com endereço próprio. Rodapé mínimo:
   "Feito por Grizzo · ano · v1.0.4".
+- **v1.0.5** — pesquisa sai da tela inicial e mora no menu, acima de
+  Início (buscar leva à tela de resultados com filtro Jogos/Apps);
+  home com seletor Em alta / Mais visitados / Mais recentes (campos
+  `destaque`/`ordem`, `visitas` manual nunca exibido e `data`);
+  cartões menores e clean (foto/ícone + nome + status Completo / Em
+  progresso / Não iniciado, grade 2/3/4 colunas); detalhe com galeria
+  (fotos reais ou arte do ícone), tags, avisos de responsabilidade e
+  relacionados embaixo.
