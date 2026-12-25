@@ -272,9 +272,17 @@ function renderDetalhe(id) {
   const relacionadosHtml = relacionados.length
     ? `<h2 class="section-title related-title">Relacionados</h2>${gradeHtml(relacionados)}`
     : '';
-  const origem = origemDetalhe || { hash: '#/' + item.categoria, rotulo: tituloCategoria[item.categoria] };
+  /* Voltar em cadeia: o botão retorna à tela imediatamente anterior
+     na pilha (inclusive outro detalhe aberto por Relacionados), via
+     history.back() para ficar coerente com o voltar do navegador.
+     Sem pilha (link direto), cai na categoria do item. */
+  const anterior = pilhaNavegacao.length > 1
+    ? pilhaNavegacao[pilhaNavegacao.length - 2] : null;
+  const voltar = anterior
+    ? `<button class="back-btn" type="button" data-voltar>← ${anterior.rotulo}</button>`
+    : `<a class="back-btn" href="#/${item.categoria}">← ${tituloCategoria[item.categoria]}</a>`;
   view.innerHTML = `
-    <a class="back-btn" href="${origem.hash}">← ${origem.rotulo}</a>
+    ${voltar}
     <article class="detail-card">
       <div class="icon">${iconeHtml(item)}</div>
       <h1>${item.nome}</h1>
@@ -307,15 +315,35 @@ function rotaAtual() {
   if (ITENS.some((i) => i.id === h)) return { tela: 'item', id: h };
   return { tela: 'inicio' };
 }
-/* Origem do detalhe (v1.0.6): voltar respeita de onde a pessoa veio
-   (home com o modo de ordenação preservado, categoria ou busca),
-   em vez de sempre cair na categoria do item. */
-let origemDetalhe = null;
+/* Pilha de navegação (v1.0.8): cada tela visitada entra na pilha e
+   o voltar retorna sempre à imediatamente anterior — home (modo de
+   ordenação preservado), categoria, busca (termo preservado no campo)
+   ou outro detalhe aberto por Relacionados. Antes guardava só a
+   origem inicial, então Jogos → jogo → relacionado caía em Jogos.
+   Quando a tela nova é a penúltima da pilha, é um voltar (botão
+   interno ou do navegador): desempilha em vez de empilhar de novo. */
+const pilhaNavegacao = [];
+function telaDaRota(rota) {
+  if (rota.tela === 'categoria')
+    return { hash: '#/' + rota.categoria, rotulo: tituloCategoria[rota.categoria] };
+  if (rota.tela === 'busca') return { hash: '#/busca', rotulo: 'Resultados' };
+  if (rota.tela === 'item') {
+    const item = ITENS.find((i) => i.id === rota.id);
+    return { hash: '#/item/' + rota.id, rotulo: item ? item.nome : 'Item' };
+  }
+  return { hash: '#/', rotulo: 'Início' };
+}
+function registrarNavegacao(rota) {
+  const atual = telaDaRota(rota);
+  const topo = pilhaNavegacao[pilhaNavegacao.length - 1];
+  if (topo && topo.hash === atual.hash) { topo.rotulo = atual.rotulo; return; }
+  const anterior = pilhaNavegacao[pilhaNavegacao.length - 2];
+  if (anterior && anterior.hash === atual.hash) { pilhaNavegacao.pop(); return; }
+  pilhaNavegacao.push(atual);
+}
 function render() {
   const rota = rotaAtual();
-  if (rota.tela === 'inicio') origemDetalhe = { hash: '#/', rotulo: 'Início' };
-  else if (rota.tela === 'categoria') origemDetalhe = { hash: '#/' + rota.categoria, rotulo: tituloCategoria[rota.categoria] };
-  else if (rota.tela === 'busca') origemDetalhe = { hash: '#/busca', rotulo: 'Resultados' };
+  registrarNavegacao(rota);
   if (rota.tela === 'categoria') renderCategoria(rota.categoria);
   else if (rota.tela === 'busca') renderBusca();
   else if (rota.tela === 'item') renderDetalhe(rota.id);
@@ -341,6 +369,16 @@ scrim.addEventListener('click', () => abrirMenu(false));
 document.querySelectorAll('.drawer-item').forEach((el) =>
   el.addEventListener('click', () => { abrirMenu(false); }));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') abrirMenu(false); });
+
+/* Botão voltar do detalhe (delegação: recriado a cada render).
+   history.back() mantém pilha interna e histórico do navegador
+   andando juntos. */
+view.addEventListener('click', (e) => {
+  const alvo = e.target;
+  const botao = alvo && alvo.closest ? alvo.closest('[data-voltar]')
+    : (alvo && alvo.dataset && 'voltar' in alvo.dataset ? alvo : null);
+  if (botao) history.back();
+});
 
 /* Seletor de ordenação da home (delegação: o dropdown é recriado
    a cada render da página inicial). */

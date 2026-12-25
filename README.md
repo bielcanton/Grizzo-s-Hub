@@ -1,4 +1,4 @@
-# Grizzo's Hub — v1.0.7
+# Grizzo's Hub — v1.0.8
 
 Catálogo profissional de jogos e aplicativos: página inicial com
 dropdown **Ordenar por: Em alta / Mais visitados / Mais recentes**,
@@ -8,8 +8,10 @@ abre a tela de resultados) e tela de detalhe de cada item com galeria,
 tags, avisos e relacionados. Os cartões são retangulares em
 quadrantes (foto no canto superior esquerdo, nome ao lado, status no
 pé esquerdo) e a galeria do detalhe tem quantidade configurável por
-item (4 a 16 quadradinhos, 2 por linha). O voltar do detalhe respeita
-a origem (home, categoria ou busca). Fundo preto puro (full black), sem texto pessoal, sem
+item (4 a 16 quadradinhos, 2 por linha). O voltar retorna sempre à tela
+imediatamente anterior (pilha de navegação: home, categoria, busca
+ou outro detalhe aberto por Relacionados), coerente com o voltar
+do navegador. Fundo preto puro (full black), sem texto pessoal, sem
 backend, sem cadastro, sem coleta de dados e sem anúncios. Instalável
 na tela inicial (PWA).
 
@@ -139,3 +141,11 @@ item apontar para onde ele estiver.
   `qtdFotos` de 4 a 16 quadradinhos, sempre 2 por linha preenchendo
   para baixo, fotos reais nos primeiros e arte do ícone nos restantes
   (álbum 12, jogo de anime 16).
+- **v1.0.8** — cartões um por linha: retângulo largo de largura total,
+  um debaixo do outro (lado a lado o nome ficava apertado), mantendo os
+  quadrantes (foto superior esquerda, nome ao lado com espaço, status
+  no pé esquerdo, setinha no pé direito). "Ordenar por" e o resto
+  aprovados sem alteração. Voltar em cadeia corrigido na mesma versão:
+  pilha de navegação de verdade — Jogos → jogo → Relacionados → outro
+  item → voltar retorna ao detalhe do jogo (antes caía em Jogos),
+  preservando ordenação da home e termo da busca.
