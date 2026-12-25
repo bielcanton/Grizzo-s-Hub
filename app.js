@@ -123,13 +123,17 @@ function voltar() {
   window.scrollTo(0, 0);
 }
 
+let menuAberto = false;
 function abrirMenu(abrir) {
+  menuAberto = abrir;
   drawer.hidden = !abrir;
   scrim.hidden = !abrir;
   menuBtn.setAttribute('aria-expanded', String(abrir));
+  menuBtn.setAttribute('aria-label', abrir ? 'Fechar menu' : 'Abrir menu');
+  document.body.style.overflow = abrir ? 'hidden' : '';
 }
 
-menuBtn.addEventListener('click', () => abrirMenu(drawer.hidden));
+menuBtn.addEventListener('click', () => abrirMenu(!menuAberto));
 scrim.addEventListener('click', () => abrirMenu(false));
 document.querySelectorAll('[data-filter]').forEach((el) =>
   el.addEventListener('click', () => {
@@ -143,6 +147,7 @@ $('#back-btn').addEventListener('click', voltar);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { abrirMenu(false); if (!detailView.hidden) voltar(); } });
 
 $('#year').textContent = new Date().getFullYear();
+abrirMenu(false);
 render();
 if (location.hash.length > 1) abrirDetalhe(location.hash.slice(1));
 

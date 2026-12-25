@@ -1,4 +1,4 @@
-# Hub do Biel Canton — v1.0.0
+# Hub do Biel Canton — v1.0.1
 
 Site guarda-chuva dos aplicativos e jogos do Biel: uma página só, fundo negro,
 menu hambúrguer (Jogos / Sites / Apps) que filtra os cartões, tela de detalhe
@@ -14,10 +14,16 @@ cadastro, sem coleta de dados e sem anúncios. Instalável na tela inicial (PWA)
 - `manifest.webmanifest` + `icon.svg` / `icon-192.png` / `icon-512.png` —
   identidade do aplicativo instalável.
 - `service-worker.js` — guarda uma cópia para abrir offline. Ao publicar uma
-  versão nova, troque o nome do cache (`hub-biel-v1-0`) para o celular pegar
+  versão nova, troque o nome do cache (`hub-biel-v1-0-1`) para o celular pegar
   os arquivos novos sem precisar limpar cache na mão.
 
 ## Como publicar (mesmo esquema do álbum)
+
+**Publicação recomendada: Cloudflare**, igual ao Rumo a Liberdade Financeira —
+mesmo fluxo, mesmo endereço `.workers.dev` e domínio próprio fácil depois.
+O GitHub Pages também funciona (é site estático), mas aí o endereço fica
+`bielcanton.github.io/...` e o domínio futuro exige um passo a mais; se já
+publicou lá, não quebra nada, só vale migrar quando for divulgar o link.
 
 1. Crie um **repositório novo** no GitHub (ex.: `hub` ou `bielcanton`).
 2. Envie **todos os arquivos desta pasta** para a raiz do repositório
@@ -50,3 +56,10 @@ Lembre de trocar o nome do cache no `service-worker.js`.
   https://app-investimento.cantonbiel.workers.dev/
 - **Jogo diário de anime** (Jogos, em breve, nome provisório) — sem link até
   o jogo existir; quando lançar, é só preencher o `link` e mudar o `status`.
+
+## Correção v1.0.1
+
+O menu lateral abria e não fechava ao tocar fora: a classe `.drawer` usa
+`display:flex`, que vencia o atributo `hidden` do HTML. Corrigido com
+`[hidden]{display:none!important}` no CSS e estado do menu controlado no
+JavaScript (hambúrguer alterna, tocar fora fecha, item e Sobre fecham).

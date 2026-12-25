@@ -1,4 +1,7 @@
 *{box-sizing:border-box}
+/* O atributo hidden precisa vencer qualquer display definido nas classes
+   (ex.: .drawer usa display:flex). Sem isto, o menu lateral nunca some. */
+[hidden]{display:none!important}
 :root{--bg:#07080c;--panel:#10121a;--panel2:#151826;--text:#f2f3f7;--muted:#9aa0b4;--line:#23263a;--accent:#7c5cff;--green:#2fbf71;--radius:18px}
 html{scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#1b1440 0,transparent 60%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
