@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Biel Canton — aplicativos e jogos</title>
+<meta name="description" content="A casa dos aplicativos e jogos criados por Biel Canton.">
+<meta name="theme-color" content="#07080c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-btn" class="icon-btn" aria-label="Abrir menu" aria-expanded="false" aria-controls="drawer">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="brand">
+    <strong>Biel Canton</strong>
+    <small>aplicativos e jogos</small>
+  </div>
+</header>
+
+<div id="scrim" class="scrim" hidden></div>
+<nav id="drawer" class="drawer" aria-label="Categorias" hidden>
+  <p class="drawer-title">Explorar</p>
+  <button class="drawer-item" data-filter="todos">🏠 Início</button>
+  <button class="drawer-item" data-filter="jogos">🎮 Jogos</button>
+  <button class="drawer-item" data-filter="sites">🌐 Sites</button>
+  <button class="drawer-item" data-filter="apps">📱 Apps</button>
+  <a class="drawer-item" href="#sobre" id="drawer-sobre">ℹ️ Sobre</a>
+</nav>
+
+<main id="home-view">
+  <section class="hero">
+    <h1>Minha casa na internet</h1>
+    <p>Aplicativos e jogos que eu construo, num lugar só. Toque num cartão para ver os detalhes e abrir.</p>
+  </section>
+
+  <div class="chips" role="tablist" aria-label="Filtrar por categoria">
+    <button class="chip active" data-filter="todos">Todos</button>
+    <button class="chip" data-filter="jogos">Jogos</button>
+    <button class="chip" data-filter="sites">Sites</button>
+    <button class="chip" data-filter="apps">Apps</button>
+  </div>
+
+  <section id="items" class="grid" aria-live="polite"></section>
+  <p id="empty" class="empty" hidden>Nada por aqui ainda nesta categoria. Em breve. 👀</p>
+
+  <section id="sobre" class="about">
+    <h2>Sobre</h2>
+    <p>Eu sou o Biel (Gabriel Canton) e construo aplicativos e jogos. Esta página é a casa deles: tudo que eu lançar mora aqui, num endereço só.</p>
+    <p>Sem cadastro, sem enrolação — escolhe, abre e usa. Os aplicativos funcionam no navegador e podem ser instalados na tela inicial do celular.</p>
+    <div class="socials">
+      <a href="https://instagram.com/bielcanton" target="_blank" rel="noopener">Instagram @bielcanton</a>
+    </div>
+  </section>
+
+  <footer class="footer">Feito por Biel Canton · <span id="year"></span></footer>
+</main>
+
+<main id="detail-view" hidden>
+  <button id="back-btn" class="back-btn">← Voltar</button>
+  <article id="detail"></article>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
