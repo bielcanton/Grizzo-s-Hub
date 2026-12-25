@@ -1,17 +1,19 @@
 'use strict';
 /* ============================================================
-   ITENS DA HUB — para adicionar um aplicativo/jogo/site novo,
+   ITENS DA HUB — para adicionar um jogo ou aplicativo novo,
    copie um bloco abaixo, cole na lista e troque os textos.
    Campos:
      id        identificador curto, sem espaço (ex.: 'meu-jogo')
      nome      nome que aparece no cartão
-     categoria 'jogos' | 'sites' | 'apps'
+     categoria 'jogos' | 'apps'
      status    'no ar' | 'em breve'
      descricao frase curta do cartão
      detalhe   texto maior da tela do item
      recursos  lista de tópicos da tela do item
      link      endereço do aplicativo ('' se ainda não existe)
      icone     desenho SVG embutido ou um emoji entre aspas
+     destaque  true para aparecer em "Em alta" na página inicial
+     ordem     número menor aparece primeiro (em alta e nas listas)
    ============================================================ */
 const ICONE_ALBUM = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grade colorida com seta subindo">
 <rect width="100" height="100" fill="#0b0d16"/>
@@ -37,6 +39,8 @@ const ITENS = [
     ],
     link: 'https://app-investimento.cantonbiel.workers.dev/',
     icone: ICONE_ALBUM,
+    destaque: true,
+    ordem: 1,
   },
   {
     id: 'jogo-anime',
@@ -53,18 +57,26 @@ const ITENS = [
     ],
     link: '',
     icone: '🎌',
+    destaque: true,
+    ordem: 2,
   },
 ];
 /* ================= fim da lista de itens ================= */
 
 const $ = (s) => document.querySelector(s);
-const grid = $('#items'), empty = $('#empty');
-const homeView = $('#home-view'), detailView = $('#detail-view'), detail = $('#detail');
+const view = $('#view');
 const drawer = $('#drawer'), scrim = $('#scrim'), menuBtn = $('#menu-btn');
-let filtro = 'todos';
+const searchInput = $('#search-input'), searchCategoria = $('#search-categoria');
 
-const rotuloCategoria = { jogos: '🎮 Jogo', sites: '🌐 Site', apps: '📱 App' };
+const rotuloCategoria = { jogos: 'Jogo', apps: 'App' };
+const tituloCategoria = { jogos: 'Jogos', apps: 'Apps' };
 
+function normalizar(t) {
+  return (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+function ordenados(itens) {
+  return [...itens].sort((a, b) => (a.ordem ?? 999) - (b.ordem ?? 999) || a.nome.localeCompare(b.nome, 'pt-BR'));
+}
 function iconeHtml(item) {
   return item.icone.trim().startsWith('<') ? item.icone : `<span aria-hidden="true">${item.icone}</span>`;
 }
@@ -72,54 +84,85 @@ function tagsHtml(item) {
   const status = item.status === 'no ar'
     ? '<span class="tag live">● no ar</span>'
     : '<span class="tag soon">em breve</span>';
-  return `<div class="tags"><span class="tag">${rotuloCategoria[item.categoria] || item.categoria}</span>${status}</div>`;
+  const hot = item.destaque ? '<span class="tag hot">🔥 Em alta</span>' : '';
+  return `<div class="tags"><span class="tag">${rotuloCategoria[item.categoria] || item.categoria}</span>${status}${hot}</div>`;
+}
+function cartaoHtml(item) {
+  return `
+    <a class="card" href="#/item/${item.id}">
+      <div class="icon">${iconeHtml(item)}</div>
+      <h2>${item.nome}</h2>
+      <p>${item.descricao}</p>
+      ${tagsHtml(item)}
+    </a>`;
+}
+function gradeHtml(titulo, itens, vazio) {
+  return `<h1 class="section-title">${titulo}</h1>` + (itens.length
+    ? `<section class="grid">${ordenados(itens).map(cartaoHtml).join('')}</section>`
+    : `<p class="empty">${vazio}</p>`);
 }
 
-function render() {
-  const visiveis = ITENS.filter((i) => filtro === 'todos' || i.categoria === filtro);
-  grid.innerHTML = visiveis.map((i) => `
-    <button class="card" data-id="${i.id}">
-      <div class="icon">${iconeHtml(i)}</div>
-      <h2>${i.nome}</h2>
-      <p>${i.descricao}</p>
-      ${tagsHtml(i)}
-    </button>`).join('');
-  empty.hidden = visiveis.length > 0;
-  grid.querySelectorAll('.card').forEach((c) =>
-    c.addEventListener('click', () => abrirDetalhe(c.dataset.id)));
-  document.querySelectorAll('.chip').forEach((c) =>
-    c.classList.toggle('active', c.dataset.filter === filtro));
-  document.querySelectorAll('.drawer-item[data-filter]').forEach((c) =>
-    c.classList.toggle('active', c.dataset.filter === filtro));
+function renderInicio() {
+  const emAlta = ITENS.filter((i) => i.destaque);
+  view.innerHTML = gradeHtml('🔥 Em alta', emAlta.length ? emAlta : ITENS, 'Nada por aqui ainda.');
 }
-
-function abrirDetalhe(id) {
+function renderCategoria(categoria) {
+  view.innerHTML = gradeHtml(tituloCategoria[categoria], ITENS.filter((i) => i.categoria === categoria),
+    'Nada por aqui ainda. Em breve.');
+}
+function renderBusca() {
+  const termo = normalizar(searchInput.value.trim());
+  const categoria = searchCategoria.value;
+  const resultados = ITENS.filter((i) =>
+    (categoria === 'tudo' || i.categoria === categoria) &&
+    (!termo || normalizar(i.nome).includes(termo) || normalizar(i.descricao).includes(termo)));
+  view.innerHTML = gradeHtml('Resultados', resultados, 'Nenhum resultado para essa pesquisa.');
+}
+function renderDetalhe(id) {
   const item = ITENS.find((i) => i.id === id);
-  if (!item) return;
+  if (!item) { view.innerHTML = '<p class="empty">Item não encontrado.</p>'; return; }
   const botao = item.link
-    ? `<a class="cta" href="${item.link}" target="_blank" rel="noopener">Abrir aplicativo →</a>
+    ? `<a class="cta" href="${item.link}" target="_blank" rel="noopener">Abrir ${item.categoria === 'jogos' ? 'jogo' : 'aplicativo'} →</a>
        <p class="hint">Abre no navegador. Para instalar na tela inicial, use “Adicionar à tela inicial” no menu do navegador.</p>`
     : `<span class="cta disabled">Em breve</span>
        <p class="hint">Ainda em construção. Quando lançar, o botão de abrir aparece aqui.</p>`;
-  detail.innerHTML = `
-    <div class="detail-card">
+  view.innerHTML = `
+    <a class="back-btn" href="#/${item.categoria}">← ${tituloCategoria[item.categoria]}</a>
+    <article class="detail-card">
       <div class="icon">${iconeHtml(item)}</div>
       <h1>${item.nome}</h1>
       ${tagsHtml(item)}
       <p class="long">${item.detalhe}</p>
       <ul class="features">${item.recursos.map((r) => `<li>${r}</li>`).join('')}</ul>
       ${botao}
-    </div>`;
-  homeView.hidden = true;
-  detailView.hidden = false;
-  window.scrollTo(0, 0);
-  location.hash = item.id;
+    </article>`;
 }
 
-function voltar() {
-  detailView.hidden = true;
-  homeView.hidden = false;
-  if (location.hash) history.pushState('', document.title, location.pathname + location.search);
+/* Rotas (hash = endereço próprio de cada tela; o voltar do
+   navegador funciona porque cada tela entra no histórico):
+     #/            início (Em alta)
+     #/jogos       tela de Jogos
+     #/apps        tela de Apps
+     #/item/<id>   tela do item                                        */
+function rotaAtual() {
+  const h = location.hash.replace(/^#\/?/, '');
+  if (!h) return { tela: 'inicio' };
+  if (h === 'jogos' || h === 'apps') return { tela: 'categoria', categoria: h };
+  if (h.startsWith('item/')) return { tela: 'item', id: h.slice(5) };
+  /* Links antigos (#rumo-liberdade) continuam funcionando. */
+  if (ITENS.some((i) => i.id === h)) return { tela: 'item', id: h };
+  return { tela: 'inicio' };
+}
+function render() {
+  const rota = rotaAtual();
+  if (searchInput.value.trim()) renderBusca();
+  else if (rota.tela === 'categoria') renderCategoria(rota.categoria);
+  else if (rota.tela === 'item') renderDetalhe(rota.id);
+  else renderInicio();
+  document.querySelectorAll('.drawer-item').forEach((el) =>
+    el.classList.toggle('active',
+      (rota.tela === 'inicio' && el.dataset.route === 'inicio') ||
+      (rota.tela === 'categoria' && el.dataset.route === rota.categoria)));
   window.scrollTo(0, 0);
 }
 
@@ -132,25 +175,33 @@ function abrirMenu(abrir) {
   menuBtn.setAttribute('aria-label', abrir ? 'Fechar menu' : 'Abrir menu');
   document.body.style.overflow = abrir ? 'hidden' : '';
 }
-
 menuBtn.addEventListener('click', () => abrirMenu(!menuAberto));
 scrim.addEventListener('click', () => abrirMenu(false));
-document.querySelectorAll('[data-filter]').forEach((el) =>
-  el.addEventListener('click', () => {
-    filtro = el.dataset.filter;
-    if (!detailView.hidden) voltar();
-    abrirMenu(false);
-    render();
-  }));
-$('#drawer-sobre').addEventListener('click', () => { abrirMenu(false); if (!detailView.hidden) voltar(); });
-$('#back-btn').addEventListener('click', voltar);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { abrirMenu(false); if (!detailView.hidden) voltar(); } });
+document.querySelectorAll('.drawer-item').forEach((el) =>
+  el.addEventListener('click', () => { abrirMenu(false); searchInput.value = ''; }));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') abrirMenu(false); });
+
+searchInput.addEventListener('input', render);
+searchCategoria.addEventListener('change', render);
+$('#search-form').addEventListener('submit', (e) => e.preventDefault());
+window.addEventListener('hashchange', () => { abrirMenu(false); render(); });
 
 $('#year').textContent = new Date().getFullYear();
 abrirMenu(false);
 render();
-if (location.hash.length > 1) abrirDetalhe(location.hash.slice(1));
 
+/* A hub não usa service worker (v1.0.2): ele servia versão antiga
+   depois de publicar correção. Este bloco limpa o que versões
+   anteriores deixaram no aparelho: desregistra service workers
+   antigos e apaga os caches deles, para o visitante se curar
+   sozinho na próxima visita, sem limpar dados na mão. */
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('service-worker.js').catch(() => {});
+  navigator.serviceWorker.getRegistrations()
+    .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+    .catch(() => {});
+}
+if ('caches' in window) {
+  window.caches.keys()
+    .then((nomes) => Promise.all(nomes.map((n) => window.caches.delete(n))))
+    .catch(() => {});
 }

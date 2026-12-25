@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Biel Canton — aplicativos e jogos</title>
-<meta name="description" content="A casa dos aplicativos e jogos criados por Biel Canton.">
-<meta name="theme-color" content="#07080c">
+<title>Grizzo's Hub</title>
+<meta name="description" content="Jogos e aplicativos.">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -16,53 +16,29 @@
   <button id="menu-btn" class="icon-btn" aria-label="Abrir menu" aria-expanded="false" aria-controls="drawer">
     <span></span><span></span><span></span>
   </button>
-  <div class="brand">
-    <strong>Biel Canton</strong>
-    <small>aplicativos e jogos</small>
-  </div>
+  <a class="brand" href="#/">Grizzo's Hub</a>
 </header>
 
 <div id="scrim" class="scrim" hidden></div>
 <nav id="drawer" class="drawer" aria-label="Categorias" hidden>
-  <p class="drawer-title">Explorar</p>
-  <button class="drawer-item" data-filter="todos">🏠 Início</button>
-  <button class="drawer-item" data-filter="jogos">🎮 Jogos</button>
-  <button class="drawer-item" data-filter="sites">🌐 Sites</button>
-  <button class="drawer-item" data-filter="apps">📱 Apps</button>
-  <a class="drawer-item" href="#sobre" id="drawer-sobre">ℹ️ Sobre</a>
+  <a class="drawer-item" href="#/" data-route="inicio">Início</a>
+  <a class="drawer-item" href="#/jogos" data-route="jogos">Jogos</a>
+  <a class="drawer-item" href="#/apps" data-route="apps">Apps</a>
 </nav>
 
-<main id="home-view">
-  <section class="hero">
-    <h1>Minha casa na internet</h1>
-    <p>Aplicativos e jogos que eu construo, num lugar só. Toque num cartão para ver os detalhes e abrir.</p>
-  </section>
+<main>
+  <form id="search-form" class="search" role="search">
+    <input id="search-input" type="search" placeholder="Pesquisar" aria-label="Pesquisar por nome" autocomplete="off">
+    <select id="search-categoria" aria-label="Categoria da pesquisa">
+      <option value="tudo">Tudo</option>
+      <option value="jogos">Jogos</option>
+      <option value="apps">Apps</option>
+    </select>
+  </form>
 
-  <div class="chips" role="tablist" aria-label="Filtrar por categoria">
-    <button class="chip active" data-filter="todos">Todos</button>
-    <button class="chip" data-filter="jogos">Jogos</button>
-    <button class="chip" data-filter="sites">Sites</button>
-    <button class="chip" data-filter="apps">Apps</button>
-  </div>
+  <section id="view" aria-live="polite"></section>
 
-  <section id="items" class="grid" aria-live="polite"></section>
-  <p id="empty" class="empty" hidden>Nada por aqui ainda nesta categoria. Em breve. 👀</p>
-
-  <section id="sobre" class="about">
-    <h2>Sobre</h2>
-    <p>Eu sou o Biel (Gabriel Canton) e construo aplicativos e jogos. Esta página é a casa deles: tudo que eu lançar mora aqui, num endereço só.</p>
-    <p>Sem cadastro, sem enrolação — escolhe, abre e usa. Os aplicativos funcionam no navegador e podem ser instalados na tela inicial do celular.</p>
-    <div class="socials">
-      <a href="https://instagram.com/bielcanton" target="_blank" rel="noopener">Instagram @bielcanton</a>
-    </div>
-  </section>
-
-  <footer class="footer">Feito por Biel Canton · <span id="year"></span> · v1.0.1</footer>
-</main>
-
-<main id="detail-view" hidden>
-  <button id="back-btn" class="back-btn">← Voltar</button>
-  <article id="detail"></article>
+  <footer class="footer">Feito por Grizzo · <span id="year"></span> · v1.0.4</footer>
 </main>
 
 <script src="app.js"></script>
